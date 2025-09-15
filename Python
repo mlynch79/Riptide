@@ -1,1 +1,167 @@
+#Riptide
+#I came up with the idea for this on my own
+#I made this code when I was first learning Python in Junior Year
+###The game is simple, use the arrow keys or S&W(whichever you prefer) to move the boat up and down so that you avoid the obstacles
+#I had challenges with group.add features and the helper functions
+#I'm proud of this because of how much coding there is and the amount of time I spent doing this
+#I was really happy when there was a problem and it took me a while to fix it, made me feel accomplished
+#I added bonus points but unfortunately they proved to be make the game not work as much so it was best to just get rid of them
+app.background='dodgerBlue'
+#Waves
+Wave1=Polygon(80,80,120,40,160,80,fill=gradient('white','dodgerBlue',start='top'))
+Wave2=Polygon(120,200,160,160,200,200,fill=gradient('white','dodgerBlue',start='top'))
+Wave3=Polygon(280,320,320,280,360,320,fill=gradient('white','dodgerBlue',start='top'))
+Wave4=Polygon(40,320,80,280,120,320,fill=gradient('white','dodgerBlue',start='top'))
+Wave5=Polygon(240,160,280,120,320,160,fill=gradient('white','dodgerBlue',start='top'))
+Wave6=Polygon(160,400,200,360,240,400,fill=gradient('white','dodgerBlue',start='top'))
+Wave7=Polygon(280,280,320,240,360,280,fill=gradient('white','dodgerBlue',start='top'))
+Wave8=Polygon(320,40,360,0,400,40,fill=gradient('white','dodgerBlue',start='top'))
+#Sailboat
+Sailboat=Group(
+    Polygon(25,175,145,175,110,200,50,200,fill='green'),
+    Polygon(72,120,120,170,70,170,fill='purple'),
+    Line(70,175,70,120,fill='brown',lineWidth=5),
+    )
+#Obstacles
+Shark=Group()
+iceberg=Group()
+driftwood=Group()
+incomingBoat=Group()
 
+#Your score
+gameScore=Label(0,40,20,size=20)
+
+#Instructions on how to play the game
+Instructions= Group(
+    Rect(80,80,240,240,fill='orange',border='purple',borderWidth=10),
+    Label('Welcome to Riptide',200,110,fill='green',size=23),
+    Label("Use the arrows or SW",200,140,size=18),
+    Label("to control your boat",200,165,size=18),
+    Label("Avoid the obstacles that the riptide",200,195,size=14),
+    Label("is pushing towards your boat",200,210,size=14),
+    Label("As you continue, so will your score",200,225,size=14),
+    Label("Collect powerups to increase your score",200,240,size=12)
+    )
+#Game over screen when you hit an obstacle
+gameOver= Group(
+    Rect(80,80,240,240,fill='red',border='black',borderWidth=10),
+    Label('Score:',200,140,fill='black',size=30),
+    Label("Press r to restart",200,250,fill='black',size=20))
+gameOver.visible=False
+#Your final score
+score= Group()
+
+def finalScore():
+    Shark.clear()
+    iceberg.clear()
+    driftwood.clear()
+    incomingBoat.clear()
+
+def restartGame():
+    Instructions.visible=True
+    gameOver.visible=False
+    gameScore.value=0
+    Sailboat.bottom=200
+    score.clear()
+
+def onMousePress(mouseX,mouseY):
+    Instructions.visible=False
+    
+def onKeyPress(key):
+    if(key=='r'):
+        restartGame()
+    
+def onKeyHold(keys):
+    if(Instructions.visible==False and gameOver.visible==False):
+        if(Sailboat.top>0):
+            if('w'in keys or 'up'in keys):
+                Sailboat.centerY-=6
+        if(Sailboat.bottom<400):
+            if('s'in keys or 'down'in keys):
+                Sailboat.centerY+=6
+    
+def onStep():
+    if(Sailboat.hitsShape(Shark)==True):
+        gameOver.visible=True
+        finalScore()
+        score.add(
+            Label(gameScore.value,200,200,fill='green',size=40))
+    if(Sailboat.hitsShape(iceberg)==True):
+        gameOver.visible=True
+        finalScore()
+        score.add(
+            Label(gameScore.value,200,200,fill='green',size=40))
+    if(Sailboat.hitsShape(driftwood)==True):
+        gameOver.visible=True
+        finalScore()
+        score.add(
+            Label(gameScore.value,200,200,fill='green',size=40))
+    if(Sailboat.hitsShape(incomingBoat)==True):
+        gameOver.visible=True
+        finalScore()
+        score.add(
+            Label(gameScore.value,200,200,fill='green',size=40))
+        
+    if(Instructions.visible==False and gameOver.visible==False):
+        gameScore.value+=1
+        Wave1.centerX-=10
+        Wave2.centerX-=20
+        Wave3.centerX-=5
+        Wave4.centerX-=5
+        Wave5.centerX-=9
+        Wave6.centerX-=11
+        Wave7.centerX-=10
+        Wave8.centerX-=7
+    if(Wave1.right<0):
+        Wave1.centerX=500
+    if(Wave2.right<0):
+        Wave2.centerX=550
+    if(Wave3.right<0):
+        Wave3.centerX=450
+    if(Wave4.right<0):
+        Wave4.centerX=450
+    if(Wave5.right<0):
+        Wave5.centerX=500
+    if(Wave6.right<0):
+        Wave6.centerX=500
+    if(Wave7.right<0):
+        Wave7.centerX=550
+    if(Wave8.right<0):
+        Wave8.centerX=500
+    if(gameScore.value==100):
+        Shark.add(
+            Polygon(500,Sailboat.bottom,535,Sailboat.bottom-40,530,Sailboat.bottom,fill='grey'))
+    if(gameScore.value>100):
+        if(gameOver.visible==False):
+            Shark.centerX-=10
+    if(Shark.centerX<-250):
+        Shark.centerX=500
+        Shark.bottom=Sailboat.bottom
+    if(gameScore.value==250):
+        iceberg.add(
+            Polygon(500,Sailboat.bottom,525,Sailboat.bottom-40,535,Sailboat.bottom-25,540,Sailboat.bottom-45,555,Sailboat.bottom,fill=gradient('white','blue',start='top')))
+    if(gameScore.value>250 and gameOver.visible==False):
+        iceberg.centerX-=10
+    if(iceberg.centerX<-550):
+        iceberg.centerX=550
+        iceberg.bottom=Sailboat.bottom
+    if(gameScore.value==500):
+        driftwood.add(
+            Polygon(500,Sailboat.bottom,545,Sailboat.bottom,515,Sailboat.bottom-80,480,Sailboat.bottom-50,fill='brown'))
+    if(gameScore.value>500 and gameOver.visible==False):
+        driftwood.centerX-=13
+    if(driftwood.centerX<-600):
+        driftwood.centerX=500
+        driftwood.bottom=Sailboat.bottom
+    if(gameScore.value==600):
+        incomingBoat.add(
+            Polygon(500,Sailboat.bottom,560,Sailboat.bottom,590,Sailboat.bottom-45,500,Sailboat.bottom-45,fill='white'),
+            Rect(515,Sailboat.bottom-75,50,30,fill='grey'))
+    if(gameScore.value>600 and gameOver.visible==False):
+        incomingBoat.centerX-=10
+    if(incomingBoat.centerX<-750):
+        incomingBoat.centerX=500
+        incomingBoat.bottom=Sailboat.bottom
+
+Label('Lynch',340,380,size=23,fill='green',font='caveat')
+Label('79',380,380,size=23,fill='purple',font='caveat')
